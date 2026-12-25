@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Johnny & Zoe 婚禮主持人互動手卡</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF6F0',
+                        cocoa: '#3E2C23',
+                        rose: {
+                            gold: '#C87D75',
+                            soft: '#F4E6E4',
+                            dark: '#9E564F',
+                        },
+                        mist: {
+                            blue: '#EBF2F7',
+                            text: '#2B5B84',
+                            border: '#C6DCEB',
+                        },
+                        warm: {
+                            orange: '#FEF4EA',
+                            text: '#9A4D14',
+                            border: '#F7D7B5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 隱藏橫向捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* 字體大小變數控制 */
+        :root {
+            --script-font-size: 1.125rem; /* 中 (default: text-lg) */
+            --script-line-height: 1.85;
+        }
+        .font-size-sm {
+            --script-font-size: 1rem;
+            --script-line-height: 1.75;
+        }
+        .font-size-md {
+            --script-font-size: 1.15rem;
+            --script-line-height: 1.85;
+        }
+        .font-size-lg {
+            --script-font-size: 1.35rem;
+            --script-line-height: 1.95;
+        }
+        
+        .script-text {
+            font-size: var(--script-font-size);
+            line-height: var(--script-line-height);
+        }
+
+        /* 卡片完成狀態動畫 */
+        .card-completed {
+            opacity: 0.6;
+        }
+        .card-completed .card-body {
+            display: none;
+        }
+        .card-completed .card-header-title {
+            text-decoration: line-through;
+        }
+        
+        /* 避免固定頂部遮擋錨點 */
+        section[id] {
+            scroll-margin-top: 132px;
+        }
+    </style>
+</head>
+<body class="bg-cream text-cocoa dark:bg-[#1C1614] dark:text-[#F0E6E0] transition-colors duration-300 font-size-md pb-16">
+
+    <!-- 頂部固定導覽列 (Sticky Header) -->
+    <header class="sticky top-0 z-50 bg-cream/95 dark:bg-[#1C1614]/95 backdrop-blur-md border-b border-[#E8DDD5] dark:border-[#382D29] shadow-sm">
+        <div class="max-w-2xl mx-auto px-4 pt-3 pb-2">
+            <!-- 標題與控制列 -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold text-rose-dark dark:text-rose-gold truncate">
+                        翰煒 ❤️ 湘群 婚禮手卡
+                    </h1>
+                    <p class="text-xs text-[#7D665B] dark:text-[#B5A197]" id="progress-text">已完成 0 / 8 環節</p>
+                </div>
+                
+                <!-- 右側工具按鈕：字體大小 & 深色模式 -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex bg-[#EFE5DC] dark:bg-[#2E2420] rounded-lg p-0.5 text-xs font-medium">
+                        <button type="button" onclick="setFontSize('sm')" id="btn-sm" class="px-2 py-1 rounded-md transition-colors">小</button>
+                        <button type="button" onclick="setFontSize('md')" id="btn-md" class="px-2 py-1 rounded-md bg-white dark:bg-[#4A3B35] shadow-sm transition-colors">中</button>
+                        <button type="button" onclick="setFontSize('lg')" id="btn-lg" class="px-2 py-1 rounded-md transition-colors">大</button>
+                    </div>
+                    <button type="button" onclick="toggleDarkMode()" aria-label="切換深色模式" class="p-2 rounded-lg bg-[#EFE5DC] dark:bg-[#2E2420] hover:opacity-80 transition-opacity">
+                        <span id="theme-icon" class="text-sm leading-none">🌙</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 即時進度條 -->
+            <div class="w-full h-1.5 bg-[#E8DDD5] dark:bg-[#382D29] rounded-full mt-2.5 overflow-hidden">
+                <div id="progress-bar" class="h-full bg-rose-gold rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- 橫向滑動快速跳轉標籤 -->
+        <nav class="max-w-2xl mx-auto px-3 pb-2.5 pt-1 flex gap-2 overflow-x-auto no-scrollbar">
+            <a href="#step-1" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">11:00 場佈</a>
+            <a href="#step-2" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">12:20 暖場</a>
+            <a href="#step-3" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">12:30 進場</a>
+            <a href="#step-4" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">13:00 抽捧花</a>
+            <a href="#step-5" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">13:15 拍立得</a>
+            <a href="#step-6" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">13:50 敬酒</a>
+            <a href="#step-7" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">14:05 小紅卡</a>
+            <a href="#step-8" class="nav-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-white dark:bg-[#2E2420] border border-[#E2D5CB] dark:border-[#4A3B35] hover:border-rose-gold transition-colors">14:35 送客</a>
+        </nav>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-2xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- 步驟 1: 11:00 - 12:00 場佈測試 & 迎賓招待 -->
+        <section id="step-1" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-1', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">11:00 - 12:00</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">場佈測試 &amp; 迎賓招待</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">場佈：大弟、新郎</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">迎賓：鬥魚、熊熊、小比</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">招待：大弟、新郎</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-1" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-[#FAF7F4] dark:bg-[#2F2521] rounded-xl p-3.5 text-sm space-y-2 border border-[#EFE5DC] dark:border-[#3D312C]">
+                    <p><strong class="text-rose-dark dark:text-rose-gold">• 11:00-11:30 場佈與測試：</strong>送客桌、貼小紅卡(6張)、測試音響與寶寶語音。</p>
+                    <p><strong class="text-rose-dark dark:text-rose-gold">• 11:30-12:00 迎賓與招待：</strong>發喜餅、引導入座、提醒帶小孩家長有抽捧花。</p>
+                </div>
+                <!-- 藍色：音控歌單 -->
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控歌單（迎賓背景）
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">
+                        Colbie Caillat - Bubbly / Jason Mraz - I'm Yours / Jack Johnson - Better Together / Maroon 5 - Sugar
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 2: 12:20 - 12:30 音控就位 & 暖場 -->
+        <section id="step-2" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-2', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">12:20 - 12:30</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">音控就位 &amp; 暖場</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">主持：小弟</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">音效：大弟</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-2" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控提示
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">12:20 大弟提早回音控台 standby，播放 Maroon 5 - Sugar（音量轉小留背景音）。</p>
+                </div>
+                <div class="bg-warm-orange dark:bg-[#332215] border border-warm-border dark:border-[#5C3A20] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-warm-text dark:text-[#F5B782] flex items-center gap-1.5 mb-1">
+                        <span>💡</span> 動作與走位提醒
+                    </div>
+                    <p class="text-sm text-[#7A3B0E] dark:text-[#F7D7B5]">拿麥克風笑著走向前，先跟大家揮揮手；提到小熊桌上禮時帶頭拍手帶動。</p>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xs font-bold text-rose-dark dark:text-rose-gold flex items-center gap-1.5 mb-2">
+                        <span>🎤</span> 主持人台詞
+                    </div>
+                    <div class="script-text bg-[#FCF9F6] dark:bg-[#1E1815] rounded-xl p-4 border-l-4 border-rose-gold text-cocoa dark:text-[#F5EBE6] space-y-3">
+                        <p>「哈囉！各位最帥的長輩、最美的親朋好友，大家午安——！！歡迎來到<strong>翰煒（Johnny）</strong>與<strong>湘群（Zoe）</strong>的幸福喜宴！」</p>
+                        <p>「今天現場來了我們最親愛、最挺新人的 6 桌貴賓，大家桌上的<strong>小熊桌上禮</strong>可愛嗎？喜歡的話給我一點尖叫跟掌聲好不好！<span class="text-sm text-warm-text dark:text-[#F5B782]">（拍手帶動）</span>」</p>
+                        <p>「我們還有 5 分鐘就要正式開場囉！還沒入座的朋友趕快找好位子，杯子可以先倒好飲料，手機記得調震動，準備好把你們最熱情的掌聲，留給我們今天的男女主角囉！」</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 3: 12:30 - 12:40 1. 寶寶語音開場 & 新人進場 -->
+        <section id="step-3" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-3', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">12:30 - 12:40</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">1. 寶寶語音開場 &amp; 新人進場</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">主持：小弟</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">音效：大弟</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">交接：鬥魚</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">側拍：酸酸</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-3" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控提示
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">播放「寶寶聲音迎賓音檔」→ 播完後切換進場音樂：Ed Sheeran - Perfect 或 Christina Perri - A Thousand Years。上台站定後漸小留背景音。</p>
+                </div>
+                <div class="bg-warm-orange dark:bg-[#332215] border border-warm-border dark:border-[#5C3A20] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-warm-text dark:text-[#F5B782] flex items-center gap-1.5 mb-1">
+                        <span>💡</span> 動作與走位提醒
+                    </div>
+                    <p class="text-sm text-[#7A3B0E] dark:text-[#F7D7B5]">眼神示意大弟下音檔，播完帶頭大力拍手。新人走到紅毯一半由鬥魚接捧花換「棉花糖花籃」。總敬酒完引導新人入主桌。</p>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xs font-bold text-rose-dark dark:text-rose-gold flex items-center gap-1.5 mb-2">
+                        <span>🎤</span> 主持人台詞
+                    </div>
+                    <div class="script-text bg-[#FCF9F6] dark:bg-[#1E1815] rounded-xl p-4 border-l-4 border-rose-gold text-cocoa dark:text-[#F5EBE6] space-y-4">
+                        <div>
+                            <span class="inline-block text-xs font-bold text-mist-text dark:text-[#8FC4EC] bg-mist-blue dark:bg-[#1B2C38] px-2 py-0.5 rounded mb-1">寶寶語音播完後</span>
+                            <p>「哇塞——！！剛才那個聲音是不是直接融化全場了！這麼可愛的開場，大家掌聲再給它催落去！各位貴賓，現在就請大家把目光移向紅毯入口，用你們今天最熱情、最大聲的歡呼聲，一起歡迎今天最帥的新郎<strong>翰煒</strong>，以及最美的新娘<strong>湘群</strong>——閃亮進場！！」</p>
+                        </div>
+                        <div>
+                            <span class="inline-block text-xs font-bold text-warm-text dark:text-[#F5B782] bg-warm-orange dark:bg-[#332215] px-2 py-0.5 rounded mb-1">走到紅毯中間</span>
+                            <p>「大家看紅毯中間！我們的小助手<strong>鬥魚</strong>已經幫新娘接過捧花，換上了甜滋滋的<strong>棉花糖花籃</strong>！左邊右邊的朋友們，手舉起來！新人經過的時候不要客氣，趕快伸手接走這份甜甜的幸福喔～掌聲不要停，一路歡呼陪他們走上舞台！」</p>
+                        </div>
+                        <div>
+                            <span class="inline-block text-xs font-bold text-warm-text dark:text-[#F5B782] bg-warm-orange dark:bg-[#332215] px-2 py-0.5 rounded mb-1">走上台站定後</span>
+                            <p>「哇，這個顏值跟氣場是不是太誇張了！再次給他們最熱烈的掌聲！今天非常感謝各位至親好友的到來，接下來我們請新郎新娘跟大家簡短致意、一起總敬酒！<span class="text-sm text-warm-text dark:text-[#F5B782]">（等新人致詞完）</span>現場的朋友，請舉起你手中的杯子！我們一起用最大聲的祝福，喊出——<strong>『祝福翰煒、湘群，新婚快樂、甜甜蜜蜜！乾杯——！』</strong>謝謝大家！請新人先回主桌入席，我們的喜宴正式開動，大家先盡情吃點好料、聊聊天喔！」</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 4: 13:00 - 13:15 2. 遊戲一：萌娃抽捧花 -->
+        <section id="step-4" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-4', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">13:00 - 13:15</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">2. 遊戲一：萌娃抽捧花</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">主持：小弟</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">引導：熊熊</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">側拍：酸酸</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-4" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控提示
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">輕快可愛背景音 Meghan Trainor - Better When I'm Dancin' → 倒數拉緞帶時切換 Pharrell Williams - Happy。</p>
+                </div>
+                <div class="bg-warm-orange dark:bg-[#332215] border border-warm-border dark:border-[#5C3A20] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-warm-text dark:text-[#F5B782] flex items-center gap-1.5 mb-1">
+                        <span>💡</span> 動作與走位提醒
+                    </div>
+                    <p class="text-sm text-[#7A3B0E] dark:text-[#F7D7B5]">唱名邀請6位3-5歲小朋友及家長一起上台。熊熊協助分送6份小禮物與玩偶花束，最後提醒看酸酸鏡頭拍大合照。</p>
+                </div>
+
+                <!-- 特別互動功能：可編輯小朋友名單 -->
+                <div class="bg-rose-soft/60 dark:bg-[#362321] border border-rose-gold/40 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-rose-dark dark:text-[#F0B7B0]">👶 唱名用：6 位小朋友名單（自動儲存）</span>
+                        <span id="kid-save-status" class="text-[10px] text-rose-dark/70 dark:text-[#F0B7B0]/70">已儲存</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" data-kid="0" placeholder="1. 小朋友名字" class="kid-input w-full px-3 py-2 text-sm rounded-lg border border-[#E2D5CB] dark:border-[#543A37] bg-white dark:bg-[#261A18] text-cocoa dark:text-[#F5EBE6] focus:outline-none focus:ring-2 focus:ring-rose-gold">
+                        <input type="text" data-kid="1" placeholder="2. 小朋友名字" class="kid-input w-full px-3 py-2 text-sm rounded-lg border border-[#E2D5CB] dark:border-[#543A37] bg-white dark:bg-[#261A18] text-cocoa dark:text-[#F5EBE6] focus:outline-none focus:ring-2 focus:ring-rose-gold">
+                        <input type="text" data-kid="2" placeholder="3. 小朋友名字" class="kid-input w-full px-3 py-2 text-sm rounded-lg border border-[#E2D5CB] dark:border-[#543A37] bg-white dark:bg-[#261A18] text-cocoa dark:text-[#F5EBE6] focus:outline-none focus:ring-2 focus:ring-rose-gold">
+                        <input type="text" data-kid="3" placeholder="4. 小朋友名字" class="kid-input w-full px-3 py-2 text-sm rounded-lg border border-[#E2D5CB] dark:border-[#543A37] bg-white dark:bg-[#261A18] text-cocoa dark:text-[#F5EBE6] focus:outline-none focus:ring-2 focus:ring-rose-gold">
+                        <input type="text" data-kid="4" placeholder="5. 小朋友名字" class="kid-input w-full px-3 py-2 text-sm rounded-lg border border-[#E2D5CB] dark:border-[#543A37] bg-white dark:bg-[#261A18] text-cocoa dark:text-[#F5EBE6] focus:outline-none focus:ring-2 focus:ring-rose-gold">
+                        <input type="text" data-kid="5" placeholder="6. 小朋友名字" class="kid-input w-full px-3 py-2 text-sm rounded-lg border border-[#E2D5CB] dark:border-[#543A37] bg-white dark:bg-[#261A18] text-cocoa dark:text-[#F5EBE6] focus:outline-none focus:ring-2 focus:ring-rose-gold">
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <div class="text-xs font-bold text-rose-dark dark:text-rose-gold flex items-center gap-1.5 mb-2">
+                        <span>🎤</span> 主持人台詞
+                    </div>
+                    <div class="script-text bg-[#FCF9F6] dark:bg-[#1E1815] rounded-xl p-4 border-l-4 border-rose-gold text-cocoa dark:text-[#F5EBE6] space-y-4">
+                        <p>「各位吃得開心嗎？吃飽了是不是該來點尖叫聲了！接下來是我們今天可愛度破表的環節——<strong>萌娃抽捧花</strong>！我們特別邀請了 6 位 3 到 5 歲的小可愛上台，今天不只有捧花，還有超可愛的<strong>玩偶花束</strong>要送給幸運兒喔！為了讓寶貝不緊張，爸爸媽媽也可以一起牽著手手走上台！來，唸到名字的小可愛，全場給他一個大掌聲歡迎上台！」</p>
+                        <div>
+                            <span class="inline-block text-xs font-bold text-warm-text dark:text-[#F5B782] bg-warm-orange dark:bg-[#332215] px-2 py-0.5 rounded mb-1">站好拿緞帶後</span>
+                            <p>「哇！台上這一排是不是太可愛了！好，準備好了嗎？全場的哥哥姊姊、叔叔阿姨，請跟著我一起大聲倒數，給小可愛們一點力量：<strong>3、2、1，拉——！！</strong>」</p>
+                        </div>
+                        <div>
+                            <span class="inline-block text-xs font-bold text-warm-text dark:text-[#F5B782] bg-warm-orange dark:bg-[#332215] px-2 py-0.5 rounded mb-1">抽完發禮物</span>
+                            <p>「尖叫聲！！恭喜抽到我們超可愛<strong>玩偶花束</strong>的小寶貝！而且我們新郎新娘超級寵小孩，今天上台的每位小可愛<strong>通通有獎</strong>！來，小助手熊熊幫我們發禮物囉！所有家長跟小寶貝們一起看我們側拍的酸酸鏡頭，比個耶！咔嚓——！」</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 5: 13:15 - 13:35 3. 遊戲二：拍立得拍照活動 -->
+        <section id="step-5" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-5', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">13:15 - 13:35</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">3. 遊戲二：拍立得拍照活動</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">拍+印：鬥魚</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">貼紙陳列：熊熊</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">道具：小比</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">側拍：酸酸</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-5" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控提示
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">快樂活潑背景音 Taylor Swift - Paper Rings / Bruno Mars - Marry You / Carly Rae Jepsen - Call Me Maybe。</p>
+                </div>
+                <div class="bg-warm-orange dark:bg-[#332215] border border-warm-border dark:border-[#5C3A20] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-warm-text dark:text-[#F5B782] flex items-center gap-1.5 mb-1">
+                        <span>💡</span> 動作與走位提醒
+                    </div>
+                    <p class="text-sm text-[#7A3B0E] dark:text-[#F7D7B5]">13:35 結束後進入15分鐘用餐緩衝，讓<strong>五阿姨</strong>幫新娘換髮型，也讓鬥魚與熊熊印完照片並陳列於送客桌。</p>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xs font-bold text-rose-dark dark:text-rose-gold flex items-center gap-1.5 mb-2">
+                        <span>🎤</span> 主持人台詞
+                    </div>
+                    <div class="script-text bg-[#FCF9F6] dark:bg-[#1E1815] rounded-xl p-4 border-l-4 border-rose-gold text-cocoa dark:text-[#F5EBE6] space-y-4">
+                        <p>「大家還嗨嗎？接下來要進入第二個活動，大家準備好你們最燦爛的笑容了嗎？我們的新郎新娘，還有小幫手熊熊、小比，已經準備好超可愛的<strong>『喜』字氣球、愛心氣球，還有各式各樣的手舉牌</strong>！等一下新人會帶著氣球跟道具，一桌一桌去找大家拍拍立得！拍完之後，我們的小助手鬥魚會立刻幫大家印出來，熊熊會幫大家貼上專屬的婚禮姓名貼，美美地放到外面的<strong>送客桌</strong>！大家待會送客離開的時候，千萬記得去送客桌找自己的照片帶回家做紀念喔！第一桌準備好了嗎？氣球舉起來、手舉牌拿起來，我們出發囉！」</p>
+                        <div>
+                            <span class="inline-block text-xs font-bold text-warm-text dark:text-[#F5B782] bg-warm-orange dark:bg-[#332215] px-2 py-0.5 rounded mb-1">6桌拍完收尾</span>
+                            <p>「謝謝大家這麼會擺 Pose，每一桌都超好看！照片等一下就會在送客桌排排站囉！接下來新娘要去稍微整理一下美美的髮型，大家先繼續安心享用餐點，我們等一下見！」</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 6: 13:50 - 14:05 4. 逐桌敬酒（含雙方長輩） -->
+        <section id="step-6" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-6', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">13:50 - 14:05</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">4. 逐桌敬酒（含雙方長輩）</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">主持：小弟</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">引導：大弟</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">側拍：酸酸</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-6" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控提示
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">優雅溫馨經典英文歌 Nat King Cole - L-O-V-E / Elvis Presley - Can't Help Falling in Love / Ben E. King - Stand By Me。</p>
+                </div>
+                <div class="bg-warm-orange dark:bg-[#332215] border border-warm-border dark:border-[#5C3A20] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-warm-text dark:text-[#F5B782] flex items-center gap-1.5 mb-1">
+                        <span>💡</span> 動作與走位提醒
+                    </div>
+                    <p class="text-sm text-[#7A3B0E] dark:text-[#F7D7B5]">確認新娘換好髮型、雙方長輩與新人都拿好蔓越莓汁，從第二桌開始順時針進行。</p>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xs font-bold text-rose-dark dark:text-rose-gold flex items-center gap-1.5 mb-2">
+                        <span>🎤</span> 主持人台詞
+                    </div>
+                    <div class="script-text bg-[#FCF9F6] dark:bg-[#1E1815] rounded-xl p-4 border-l-4 border-rose-gold text-cocoa dark:text-[#F5EBE6]">
+                        <p>「各位長輩、親戚朋友，我們換好美美髮型的新娘回來囉！給她一個掌聲好不好！現在我們要邀請<strong>雙方主婚人</strong>以及今天的主角<strong>翰煒、湘群</strong>，準備拿著滿滿祝福的<strong>蔓越莓汁</strong>，一起逐桌向大家敬酒致意，感謝大家今天撥空前來祝福。我們先從第二桌開始順時針進行，大家杯子裡的飲料可以先倒滿，準備跟新人乾杯喔！」</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 7: 14:05 - 14:20 5. 遊戲三：找小紅卡 -->
+        <section id="step-7" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-7', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">14:05 - 14:20</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">5. 遊戲三：找小紅卡</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">主持：小弟</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">遞獎品：小比</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">側拍：酸酸</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-7" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控提示
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">找卡時播神秘尋寶配樂 Mission: Impossible / Pink Panther Theme → 6位上台領獎後切換 Justin Timberlake - Can't Stop The Feeling!。</p>
+                </div>
+                <div class="bg-warm-orange dark:bg-[#332215] border border-warm-border dark:border-[#5C3A20] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-warm-text dark:text-[#F5B782] flex items-center gap-1.5 mb-1">
+                        <span>💡</span> 動作與走位提醒
+                    </div>
+                    <p class="text-sm text-[#7A3B0E] dark:text-[#F7D7B5]">提醒桌底、桌腳邊、椅子下。每人講完祝福後可接話：「講得太棒了！給他一個掌聲！」或「這句太有梗了，新郎新娘快記起來！」。</p>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xs font-bold text-rose-dark dark:text-rose-gold flex items-center gap-1.5 mb-2">
+                        <span>🎤</span> 主持人台詞
+                    </div>
+                    <div class="script-text bg-[#FCF9F6] dark:bg-[#1E1815] rounded-xl p-4 border-l-4 border-rose-gold text-cocoa dark:text-[#F5EBE6] space-y-4">
+                        <p>「各位朋友，最後一個重頭戲來囉！準備好尖叫跟尋寶了嗎？今天在現場的每一桌，都偷偷藏了<strong>一張『小紅卡』</strong>！它可能貼在桌子底下、桌腳邊，或是藏在你的椅子下面！找到小紅卡的幸運兒，等一下可以上台領取神秘大獎，還要大聲送給新郎新娘一句祝福的話喔！準備好了嗎？低頭看、用手摸、椅子翻起來——<strong>找小紅卡大作戰，計時開始！！</strong>」</p>
+                        <div>
+                            <span class="inline-block text-xs font-bold text-warm-text dark:text-[#F5B782] bg-warm-orange dark:bg-[#332215] px-2 py-0.5 rounded mb-1">6位上台後</span>
+                            <p>「哇！6 位超級幸運兒全部找到了！掌聲鼓勵鼓勵！小比幫我們頒發今天的精美好禮！好，接下來把麥克風交給各位幸運兒，每人送給翰煒跟湘群一句最真誠的祝福！……再次謝謝大家的祝福，也恭喜 6 位幸運兒帶走大獎！接下來飯店馬上就要上美味的水果跟甜點囉，大家好好享用！」</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 步驟 8: 14:35 - 15:00 6. 送客 -->
+        <section id="step-8" class="step-card bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden transition-all duration-300">
+            <div class="p-4 flex items-start justify-between gap-3 cursor-pointer" onclick="toggleCardCollapse('step-8', event)">
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-soft text-rose-dark dark:bg-[#4A2E2B] dark:text-[#F0B7B0] mb-1.5">14:35 - 15:00</span>
+                    <h2 class="card-header-title text-lg font-bold text-cocoa dark:text-[#F5EBE6]">6. 送客</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">引導拿照片：鬥魚 / 熊熊</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded bg-[#F5EFEA] dark:bg-[#382D29] text-[#6E574C] dark:text-[#D1C0B7]">背板前拍照：酸酸</span>
+                    </div>
+                </div>
+                <label class="flex items-center justify-center p-1 cursor-pointer shrink-0" onclick="event.stopPropagation()">
+                    <input type="checkbox" class="step-checkbox w-6 h-6 rounded-lg accent-rose-gold cursor-pointer" data-step="step-8" onchange="handleCheck(this)">
+                </label>
+            </div>
+            <div class="card-body px-4 pb-4 space-y-3 border-t border-[#F2EAE4] dark:border-[#362B27] pt-3">
+                <div class="bg-mist-blue dark:bg-[#1B2C38] border border-mist-border dark:border-[#2C4A5E] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-mist-text dark:text-[#8FC4EC] flex items-center gap-1.5 mb-1">
+                        <span>🎵</span> 音控提示
+                    </div>
+                    <p class="text-sm text-[#234968] dark:text-[#D2E6F5]">溫馨圓滿送客音樂 American Authors - Best Day of My Life / Taylor Swift - Love Story / James Arthur - Say You Won't Let Go。</p>
+                </div>
+                <div class="bg-warm-orange dark:bg-[#332215] border border-warm-border dark:border-[#5C3A20] rounded-xl p-3.5">
+                    <div class="text-xs font-bold text-warm-text dark:text-[#F5B782] flex items-center gap-1.5 mb-1">
+                        <span>💡</span> 動作與走位提醒
+                    </div>
+                    <p class="text-sm text-[#7A3B0E] dark:text-[#F7D7B5]">帶頭鼓掌，提醒賓客拿取送客桌上的拍立得照片。</p>
+                </div>
+                <div class="pt-1">
+                    <div class="text-xs font-bold text-rose-dark dark:text-rose-gold flex items-center gap-1.5 mb-2">
+                        <span>🎤</span> 主持人台詞
+                    </div>
+                    <div class="script-text bg-[#FCF9F6] dark:bg-[#1E1815] rounded-xl p-4 border-l-4 border-rose-gold text-cocoa dark:text-[#F5EBE6]">
+                        <p>「今天真的非常感謝每一位來參加婚禮的長輩與好友，讓翰煒跟湘群擁有一場這麼溫馨、這麼嗨、充滿笑聲的婚禮！現在我們的新人跟雙方長輩，已經在外面的送客背板區準備好喜糖要送客囉！最後再叮嚀大家一次：離開前千萬、千萬別忘了去<strong>『送客桌』</strong>把屬於你的拍立得照片找出來帶回家做紀念！也記得在背板前跟新人多拍幾張合照，讓酸酸幫大家留下最美的回憶！祝福大家今天吃得開心、平安回家，謝謝大家——！！」</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 底部：防雷小撇步收合面板 -->
+        <details class="bg-white dark:bg-[#261E1B] rounded-2xl shadow-sm border border-[#EADFD7] dark:border-[#3D312C] overflow-hidden group">
+            <summary class="p-4 font-bold text-sm text-rose-dark dark:text-rose-gold flex items-center justify-between cursor-pointer list-none">
+                <span>🛡️ 婚禮現場防雷小撇步（點擊展開）</span>
+                <span class="transition-transform group-open:rotate-180">▾</span>
+            </summary>
+            <div class="px-4 pb-4 pt-1 text-sm space-y-2.5 text-[#5A453B] dark:text-[#D9CBC3] border-t border-[#F2EAE4] dark:border-[#362B27]">
+                <p><strong>1. 開啟勿擾與恆亮：</strong>建議手機先開「勿擾模式」，並把自動鎖定暫時調成「永不」，避免唸到一半螢幕黑掉。</p>
+                <p><strong>2. 忘詞笑就對了：</strong>全場都是至親好友，卡詞只要笑著說「我太緊張了，給大家掌聲鼓勵一下！」氣氛反而更可愛。</p>
+                <p><strong>3. 隨時跟大弟對眼神：</strong>下音樂或寶寶音檔前，先看音控大弟一眼點個頭，節奏最順暢。</p>
+                <p><strong>4. 說話放慢半拍：</strong>拿麥克風一緊張容易變快，刻意放慢一點點，長輩聽得更清楚、你也會更從容。</p>
+                <p><strong>5. 離線也能看：</strong>只要網頁載入過一次，就算飯店現場突然沒訊號，這張手卡依然可以正常滑動與打勾！</p>
+            </div>
+        </details>
+
+        <!-- 重設所有打勾進度按鈕 -->
+        <div class="text-center pt-2">
+            <button type="button" onclick="openResetModal()" class="text-xs px-4 py-2.5 rounded-xl border border-[#DFD2C8] dark:border-[#4A3B35] text-[#7D665B] dark:text-[#B5A197] hover:bg-white dark:hover:bg-[#2E2420] transition-colors">
+                重設所有打勾進度
+            </button>
+            <p class="text-[11px] text-[#9E8A80] dark:text-[#7A6860] mt-3">
+                Johnny &amp; Zoe Wedding • 6桌溫馨喜宴專用互動手卡
+            </p>
+        </div>
+
+    </main>
+
+    <!-- 自訂確認視窗（取代 confirm/alert） -->
+    <div id="reset-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-[#2B221E] rounded-2xl max-w-xs w-full p-5 shadow-xl border border-[#EADFD7] dark:border-[#4A3B35] text-center space-y-4">
+            <h3 class="font-bold text-base text-cocoa dark:text-[#F5EBE6]">確定要重設進度嗎？</h3>
+            <p class="text-xs text-[#7D665B] dark:text-[#B5A197]">這會清除所有環節的「已完成」打勾狀態（小朋友名單會保留）。</p>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-[#EFE5DC] dark:bg-[#3D312C] text-cocoa dark:text-[#F0E6E0]">取消</button>
+                <button type="button" onclick="confirmResetProgress()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-rose-gold text-white hover:bg-rose-dark">確定重設</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // localStorage 鍵名
+        const STORAGE_PROGRESS = 'wedding_mc_progress_v1';
+        const STORAGE_KIDS = 'wedding_mc_kids_v1';
+        const STORAGE_THEME = 'wedding_mc_theme_v1';
+        const STORAGE_FONT = 'wedding_mc_font_v1';
+        const TOTAL_STEPS = 8;
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadFontSize();
+            loadProgress();
+            loadKidsNames();
+        });
+
+        // 1. 深色模式切換
+        function loadTheme() {
+            const saved = localStorage.getItem(STORAGE_THEME);
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (saved === 'dark') {
+                html.classList.add('dark');
+                icon.textContent = '☀️';
+            } else {
+                html.classList.remove('dark');
+                icon.textContent = '🌙';
+            }
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem(STORAGE_THEME, 'light');
+                icon.textContent = '🌙';
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem(STORAGE_THEME, 'dark');
+                icon.textContent = '☀️';
+            }
+        }
+
+        // 2. 字體大小調整
+        function setFontSize(size) {
+            const body = document.body;
+            body.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
+            body.classList.add(`font-size-${size}`);
+            localStorage.setItem(STORAGE_FONT, size);
+
+            ['sm', 'md', 'lg'].forEach(s => {
+                const btn = document.getElementById(`btn-${s}`);
+                if (s === size) {
+                    btn.classList.add('bg-white', 'dark:bg-[#4A3B35]', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-white', 'dark:bg-[#4A3B35]', 'shadow-sm');
+                }
+            });
+        }
+
+        function loadFontSize() {
+            const saved = localStorage.getItem(STORAGE_FONT) || 'md';
+            setFontSize(saved);
+        }
+
+        // 3. 進度打勾與摺疊功能
+        function loadProgress() {
+            let progress = {};
+            try {
+                progress = JSON.parse(localStorage.getItem(STORAGE_PROGRESS)) || {};
+            } catch (e) {
+                progress = {};
+            }
+
+            document.querySelectorAll('.step-checkbox').forEach(cb => {
+                const stepId = cb.dataset.step;
+                const isDone = !!progress[stepId];
+                cb.checked = isDone;
+                const card = document.getElementById(stepId);
+                if (card) {
+                    card.classList.toggle('card-completed', isDone);
+                }
+            });
+            updateProgressBar();
+        }
+
+        function handleCheck(checkbox) {
+            const stepId = checkbox.dataset.step;
+            const isDone = checkbox.checked;
+            const card = document.getElementById(stepId);
+            if (card) {
+                card.classList.toggle('card-completed', isDone);
+            }
+
+            let progress = {};
+            try {
+                progress = JSON.parse(localStorage.getItem(STORAGE_PROGRESS)) || {};
+            } catch (e) {
+                progress = {};
+            }
+            progress[stepId] = isDone;
+            localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progress));
+            updateProgressBar();
+        }
+
+        function toggleCardCollapse(stepId, event) {
+            // 若卡片已完成，點擊標題列可暫時展開/收合檢視
+            const card = document.getElementById(stepId);
+            if (card && card.classList.contains('card-completed')) {
+                const body = card.querySelector('.card-body');
+                if (body) {
+                    body.style.display = body.style.display === 'block' ? 'none' : 'block';
+                }
+            }
+        }
+
+        function updateProgressBar() {
+            const checkedCount = document.querySelectorAll('.step-checkbox:checked').length;
+            const pct = Math.round((checkedCount / TOTAL_STEPS) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-text').textContent = `已完成 ${checkedCount} / ${TOTAL_STEPS} 環節`;
+        }
+
+        // 4. 6 位小朋友名單即時儲存
+        function loadKidsNames() {
+            let kids = ['', '', '', '', '', ''];
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KIDS));
+                if (Array.isArray(saved)) kids = saved;
+            } catch (e) {}
+
+            document.querySelectorAll('.kid-input').forEach(input => {
+                const idx = parseInt(input.dataset.kid, 10);
+                if (kids[idx]) input.value = kids[idx];
+
+                input.addEventListener('input', () => {
+                    kids[idx] = input.value;
+                    localStorage.setItem(STORAGE_KIDS, JSON.stringify(kids));
+                    const status = document.getElementById('kid-save-status');
+                    status.textContent = '儲存中...';
+                    setTimeout(() => { status.textContent = '已儲存'; }, 350);
+                });
+            });
+        }
+
+        // 5. 自訂重設確認彈窗
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            localStorage.removeItem(STORAGE_PROGRESS);
+            document.querySelectorAll('.step-checkbox').forEach(cb => {
+                cb.checked = false;
+                const card = document.getElementById(cb.dataset.step);
+                if (card) {
+                    card.classList.remove('card-completed');
+                    const body = card.querySelector('.card-body');
+                    if (body) body.style.display = '';
+                }
+            });
+            updateProgressBar();
+            closeResetModal();
+        }
+    </script>
+</body>
+</html>
